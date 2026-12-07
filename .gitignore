@@ -1,0 +1,7 @@
+.env
+*.env
+*.zip
+Wild Coach.app/
+.DS_Store
+*.log
+games.jsonl
