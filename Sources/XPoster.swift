@@ -58,6 +58,8 @@ enum XPoster {
     // MARK: the post
 
     /// The text of the post: result, hero matchup, the survey answers, and the running win rate. Always ≤ 280 characters.
+    static let repoURL = "https://github.com/Blackholesurfer/wild-coach"
+
     static func compose(info: GameInfo, saved: [String: String], stats: ResultStore.Stats) -> String {
         var head = "Hearthstone: \(saved["result"] ?? "Game over")"
         if !info.hero.isEmpty { head += " as \(info.hero)" + (info.opponent.isEmpty ? "" : " vs \(info.opponent)") }
@@ -67,7 +69,9 @@ enum XPoster {
         if stats.n > 0 { out.append("Win rate \(ResultStore.pct(stats.w, stats.n)) (\(stats.w)W \(stats.l)L \(stats.d)D)") }
         if stats.nF > 0 && stats.nN > 0 { out.append("Following it: \(ResultStore.pct(stats.wF, stats.nF)) wins vs \(ResultStore.pct(stats.wN, stats.nN)) when not") }
         let s = out.joined(separator: "\n")
-        return s.count <= 280 ? s : String(s.prefix(279)) + "…"
+        guard saved["result"] == "Win" else { return s.count <= 280 ? s : String(s.prefix(279)) + "…" }
+        let room = 280 - 1 - 23                                    // X counts any link as 23 characters; the link must never be cut off
+        return (s.count <= room ? s : String(s.prefix(room - 1)) + "…") + "\n" + repoURL
     }
 
     private static func request(_ method: String, _ url: String, json: [String: Any], cred: XCredentials) -> (Int, [String: Any]?, String) {

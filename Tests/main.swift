@@ -485,6 +485,11 @@ try? "export X_CONSUMER_KEY=ck1\n".write(toFile: envp, atomically: true, encodin
 check(XPoster.loadCredentials(path: envp) == nil && XPoster.loadCredentials(path: "/nonexistent/.env") == nil, "missing X keys are reported, not guessed")
 let postText = XPoster.compose(info: GameInfo(key: "k", over: true, hero: "Thrall", opponent: "Rexxar", turns: 9), saved: ["result": "Win", "followed": "Most", "helped": "Yes"], stats: ResultStore.stats())
 check(postText.contains("Win as Thrall vs Rexxar") && postText.contains("I followed the app: Most") && postText.contains("App helped: Yes") && postText.count <= 280, "the post text carries the result and the survey answers (\(postText.count) chars)")
+check(postText.hasSuffix(XPoster.repoURL), "a win post ends with the GitHub link")
+let lossText = XPoster.compose(info: GameInfo(), saved: ["result": "Loss"], stats: ResultStore.Stats())
+let longWin = XPoster.compose(info: GameInfo(key: "k", over: true, hero: String(repeating: "H", count: 300)), saved: ["result": "Win"], stats: ResultStore.Stats())
+check(!lossText.contains("github") && !XPoster.compose(info: GameInfo(), saved: ["result": "Draw"], stats: ResultStore.Stats()).contains("github"), "losses and draws carry no GitHub link")
+check(longWin.hasSuffix(XPoster.repoURL) && longWin.count - XPoster.repoURL.count + 23 <= 280, "a long win post is trimmed so the link survives and the post fits X's limit")
 check(XPoster.compose(info: GameInfo(), saved: ["result": "Loss"], stats: ResultStore.Stats()).contains("not rated"), "unrated survey answers are shown as 'not rated'")
 
 // ---- Rating works even when the log is full / frozen (it must not depend on the log)

@@ -74,15 +74,18 @@ IF Power.log FREEZES: Player.log FALLBACK
   the cap, the app switches to Player.log by itself. This needs one Hearthstone restart to take effect (log.config is
   read at launch). Confirmed on the author's Mac: after the restart Player.log filled with "[Power] GameState..." lines.
 
-THE 10 MB LOG CAP
-  Hearthstone limits each run's Power.log to about 10 MB (roughly six games) and then stops writing for the rest of
-  that run. Emptying a log that is already frozen does NOT revive it (tested); only restarting Hearthstone does.
-  To stay under the cap, the app empties Power.log 5 seconds after every match ends (menu: "Empty Power.log after
-  each game", on by default; the overlay then says "log emptied"). Whether this fully prevents the cap depends on
-  whether Hearthstone appends from the start of the emptied file; the app detects the other case (Hearthstone
-  keeps its old write position) and says so on the overlay. A run that hit the cap is remembered (even if its
-  file is later emptied) and the overlay keeps saying to restart Hearthstone; the app will not empty a frozen log. There is no working setting to raise the cap
-  (a client.config "FileSizeLimit" guess was tried and did not take effect).
+THE LOG SIZE CAP
+  Hearthstone limits each run's Power.log to 10 MB by default and then stops writing for the rest of that run.
+  Setting Log.FileSizeLimit.Int (in KB) in Hearthstone's client.config raises it; the game reads it only at launch.
+  The overlay shows the current size against the limit. Emptying a log that is already frozen does not revive it;
+  only restarting Hearthstone does. Do not empty the log during a match. The menu item "Empty Power.log after each
+  game" is off by default.
+
+SUPPORT
+  If Wild Coach is useful to you, you can send a tip in Zcash (transparent address; payments to it are public on the
+  blockchain):
+    t1bdRJe3s3SgGLvw4kagaEUTsV1ZuuhMUFg
+  Always compare this address with the one in the GitHub repository (github.com/Blackholesurfer/wild-coach) before sending.
 
 TESTING / DEMO
   ./run-tests.sh path/to/Power.log        replays a log through the engine and runs ~70 checks
